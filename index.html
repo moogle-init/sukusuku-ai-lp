@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>すくすくAI — 我が子を知っているAI育児パートナー</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FFF8F0;
+    --warm-white: #FFFCF7;
+    --peach: #FFE8D6;
+    --peach-dark: #F4C4A0;
+    --sage: #B5C9A8;
+    --sage-dark: #8DAF7C;
+    --sky: #C4DDF0;
+    --sky-dark: #8BB8DE;
+    --coral: #E8937A;
+    --coral-dark: #D4705A;
+    --text: #3D3228;
+    --text-light: #7A6E62;
+    --text-lighter: #A69888;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { overflow-x: hidden; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--text);
+    background: var(--cream);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    word-break: auto-phrase;
+    overflow-wrap: anywhere;
+    line-break: strict;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    position: relative;
+    background: linear-gradient(165deg, var(--cream) 0%, var(--peach) 40%, var(--sky) 100%);
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -20%;
+    right: -15%;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(181,201,168,0.3) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: float 8s ease-in-out infinite;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -10%;
+    left: -10%;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(255,232,214,0.5) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: float 10s ease-in-out infinite reverse;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-30px) scale(1.05); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 700px;
+    width: 100%;
+    padding: 0 0.5rem;
+  }
+
+  .logo-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 2rem;
+    animation: scaleIn 0.8s ease-out;
+  }
+
+  .logo-icon {
+    width: 56px;
+    height: 56px;
+    background: var(--coral);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    box-shadow: 0 4px 16px rgba(232, 147, 122, 0.3);
+  }
+
+  .logo-text {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-weight: 900;
+    font-size: 2.4rem;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  .logo-text span { color: var(--coral); }
+
+  .hero h1 {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.8s ease-out 0.2s both;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--coral) 0%, var(--coral-dark) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+    line-height: 1.9;
+    color: var(--text-light);
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+    animation: fadeUp 0.8s ease-out 0.4s both;
+  }
+
+  .hero-badge {
+    display: block;
+    width: fit-content;
+    margin: 0 auto 1.5rem;
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(10px);
+    padding: 0.5rem 1.2rem;
+    border-radius: 100px;
+    font-size: 0.85rem;
+    color: var(--text-light);
+    border: 1px solid rgba(255,255,255,0.5);
+    animation: fadeUp 0.8s ease-out 0.1s both;
+  }
+
+  .hero-badge strong { color: var(--coral); font-weight: 700; }
+
+  /* ===== CTA FORM ===== */
+  .cta-box {
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(20px);
+    border-radius: 24px;
+    padding: 2rem;
+    max-width: 480px;
+    width: 100%;
+    margin: 0 auto;
+    border: 1px solid rgba(255,255,255,0.6);
+    box-shadow: 0 8px 40px rgba(61,50,40,0.06);
+    animation: fadeUp 0.8s ease-out 0.6s both;
+  }
+
+  .cta-box h3 {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .cta-box p {
+    font-size: 0.85rem;
+    color: var(--text-light);
+    margin-bottom: 1.2rem;
+  }
+
+  .email-form {
+    display: flex;
+    gap: 8px;
+  }
+
+  .email-form input {
+    flex: 1;
+    padding: 14px 18px;
+    border: 2px solid var(--peach);
+    border-radius: 14px;
+    font-size: 1rem;
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--warm-white);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.3s;
+  }
+
+  .email-form input:focus { border-color: var(--coral); }
+
+  .email-form input::placeholder { color: var(--text-lighter); }
+
+  .email-form button {
+    padding: 14px 24px;
+    background: linear-gradient(135deg, var(--coral) 0%, var(--coral-dark) 100%);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-family: 'Noto Sans JP', sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 16px rgba(232, 147, 122, 0.3);
+  }
+
+  .email-form button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(232, 147, 122, 0.4);
+  }
+
+  .cta-note {
+    font-size: 0.75rem;
+    color: var(--text-lighter);
+    margin-top: 0.8rem;
+  }
+
+  /* ===== PAIN POINTS ===== */
+  .pain-section {
+    padding: 6rem 2rem;
+    background: var(--warm-white);
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0;
+    width: 100%;
+  }
+
+  .section-title {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: clamp(1.4rem, 4vw, 1.9rem);
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 1rem;
+    line-height: 1.6;
+  }
+
+  .section-sub {
+    text-align: center;
+    color: var(--text-light);
+    font-size: 0.95rem;
+    margin-bottom: 3rem;
+    line-height: 1.8;
+  }
+
+  .pain-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .pain-card {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    border: 1px solid rgba(61,50,40,0.05);
+    box-shadow: 0 2px 12px rgba(61,50,40,0.04);
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .pain-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(61,50,40,0.08);
+  }
+
+  .pain-emoji {
+    font-size: 2.2rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .pain-card h4 {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .pain-card p {
+    font-size: 0.9rem;
+    color: var(--text-light);
+    line-height: 1.7;
+  }
+
+  /* ===== FEATURES ===== */
+  .features-section {
+    padding: 6rem 2rem;
+    background: linear-gradient(180deg, var(--cream) 0%, var(--warm-white) 100%);
+  }
+
+  .feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .feature-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    background: white;
+    padding: 2rem;
+    border-radius: 20px;
+    border: 1px solid rgba(61,50,40,0.05);
+    box-shadow: 0 2px 12px rgba(61,50,40,0.04);
+    transition: transform 0.3s;
+  }
+
+  .feature-item:hover { transform: translateX(4px); }
+
+  .feature-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+
+  .fi-peach { background: var(--peach); }
+  .fi-sage { background: rgba(181,201,168,0.3); }
+  .fi-sky { background: rgba(196,221,240,0.4); }
+  .fi-coral { background: rgba(232,147,122,0.15); }
+
+  .feature-item h4 {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .feature-item p {
+    font-size: 0.9rem;
+    color: var(--text-light);
+    line-height: 1.7;
+  }
+
+  .feature-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    padding: 2px 10px;
+    border-radius: 100px;
+    font-weight: 700;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  .tag-free { background: var(--sage); color: white; }
+  .tag-pro { background: var(--sky-dark); color: white; }
+
+  /* ===== STORY ===== */
+  .story-section {
+    padding: 6rem 2rem;
+    background: var(--warm-white);
+  }
+
+  .story-card {
+    background: white;
+    border-radius: 24px;
+    padding: 3rem;
+    max-width: 700px;
+    width: 100%;
+    margin: 0 auto;
+    border-left: 4px solid var(--coral);
+    box-shadow: 0 4px 20px rgba(61,50,40,0.05);
+  }
+
+  .story-card p {
+    font-size: 1rem;
+    line-height: 2;
+    color: var(--text-light);
+    margin-bottom: 1rem;
+  }
+
+  .story-card p:last-of-type { margin-bottom: 1.5rem; }
+
+  .story-author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(61,50,40,0.06);
+  }
+
+  .author-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--peach);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+  }
+
+  .author-name {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .author-desc {
+    font-size: 0.8rem;
+    color: var(--text-lighter);
+  }
+
+  /* ===== BOTTOM CTA ===== */
+  .bottom-cta {
+    padding: 6rem 2rem;
+    text-align: center;
+    background: linear-gradient(165deg, var(--peach) 0%, var(--sky) 50%, var(--sage) 100%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bottom-cta::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+
+  .bottom-cta .container { position: relative; z-index: 1; }
+
+  .bottom-cta h2 {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: clamp(1.4rem, 4vw, 1.8rem);
+    font-weight: 700;
+    margin-bottom: 1rem;
+    line-height: 1.6;
+  }
+
+  .bottom-cta p {
+    font-size: 0.95rem;
+    color: var(--text-light);
+    margin-bottom: 2rem;
+    line-height: 1.8;
+  }
+
+  .bottom-cta .cta-box {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* ===== FOOTER ===== */
+  .footer {
+    padding: 2rem;
+    text-align: center;
+    background: var(--text);
+    color: rgba(255,255,255,0.5);
+    font-size: 0.8rem;
+  }
+
+  .footer a { color: rgba(255,255,255,0.7); text-decoration: none; }
+
+  /* ===== DISCLAIMER ===== */
+  .disclaimer {
+    padding: 1.5rem 2rem;
+    background: rgba(61,50,40,0.03);
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--text-lighter);
+    line-height: 1.6;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    .hero { padding: 3rem 1rem; min-height: auto; }
+    .hero::before { width: 300px; height: 300px; right: -20%; top: -10%; }
+    .hero::after { width: 250px; height: 250px; left: -15%; }
+    .hero h1 { font-size: 1.5rem; line-height: 1.6; }
+    .hero h1 br { display: none; }
+    .hero-sub { font-size: 0.88rem; line-height: 1.8; }
+    .hero-sub br { display: none; }
+    .hero-content { padding: 0; }
+    .logo-mark { gap: 6px; margin-bottom: 1.5rem; }
+    .logo-icon { width: 48px; height: 48px; font-size: 24px; border-radius: 14px; }
+    .logo-text { font-size: 1.8rem; }
+    .cta-box { padding: 1.4rem; border-radius: 18px; }
+    .cta-box h3 { font-size: 1rem; }
+    .email-form { flex-direction: column; gap: 10px; }
+    .email-form input { padding: 14px 14px; font-size: 16px; border-radius: 12px; }
+    .email-form button { width: 100%; padding: 14px; border-radius: 12px; }
+    .pain-section { padding: 3.5rem 1rem; }
+    .pain-grid { grid-template-columns: 1fr; gap: 1rem; }
+    .pain-card { padding: 1.4rem; border-radius: 16px; }
+    .pain-emoji { font-size: 1.8rem; margin-bottom: 0.5rem; }
+    .pain-card h4 { font-size: 0.95rem; }
+    .pain-card p { font-size: 0.85rem; }
+    .section-title { font-size: 1.3rem; line-height: 1.6; }
+    .section-sub { font-size: 0.85rem; margin-bottom: 2rem; }
+    .section-sub br { display: none; }
+    .features-section { padding: 3.5rem 1rem; }
+    .feature-list { gap: 1rem; }
+    .feature-item { flex-direction: column; gap: 0.8rem; padding: 1.4rem; border-radius: 16px; }
+    .feature-icon { width: 44px; height: 44px; font-size: 1.2rem; border-radius: 12px; }
+    .feature-item h4 { font-size: 0.95rem; }
+    .feature-item p { font-size: 0.85rem; }
+    .feature-tag { font-size: 0.65rem; margin-left: 6px; }
+    .story-section { padding: 3.5rem 1rem; }
+    .story-card { padding: 1.4rem; border-radius: 18px; }
+    .story-card p { font-size: 0.88rem; line-height: 1.85; }
+    .story-author { gap: 10px; }
+    .author-avatar { width: 38px; height: 38px; font-size: 1rem; border-radius: 10px; }
+    .author-name { font-size: 0.88rem; }
+    .author-desc { font-size: 0.75rem; }
+    .bottom-cta { padding: 3.5rem 1rem; }
+    .bottom-cta::before { width: 300px; height: 300px; }
+    .bottom-cta h2 { font-size: 1.25rem; }
+    .bottom-cta p { font-size: 0.85rem; }
+    .bottom-cta .cta-box { padding: 1.4rem; }
+    .disclaimer { padding: 1rem; font-size: 0.7rem; line-height: 1.7; }
+    .disclaimer br { display: none; }
+    .footer { padding: 1.2rem 1rem; font-size: 0.72rem; }
+  }
+
+  @media (max-width: 400px) {
+    .hero { padding: 2.5rem 0.8rem; }
+    .hero h1 { font-size: 1.3rem; }
+    .hero-sub { font-size: 0.82rem; }
+    .hero-badge { font-size: 0.75rem; padding: 0.35rem 0.9rem; }
+    .cta-box { padding: 1.1rem; }
+    .cta-box h3 { font-size: 0.92rem; }
+    .cta-box p { font-size: 0.78rem; }
+    .email-form input { padding: 12px; }
+    .email-form button { padding: 12px; font-size: 0.9rem; }
+    .pain-section, .features-section, .story-section, .bottom-cta { padding: 3rem 0.8rem; }
+    .section-title { font-size: 1.15rem; }
+    .section-sub { font-size: 0.82rem; }
+    .pain-card { padding: 1.1rem; }
+    .pain-card h4 { font-size: 0.9rem; }
+    .pain-card p { font-size: 0.82rem; }
+    .feature-item { padding: 1.1rem; }
+    .feature-item h4 { font-size: 0.9rem; }
+    .feature-item p { font-size: 0.82rem; }
+    .story-card { padding: 1.1rem; }
+    .story-card p { font-size: 0.82rem; line-height: 1.8; }
+    .bottom-cta h2 { font-size: 1.15rem; }
+    .disclaimer { padding: 0.8rem; font-size: 0.65rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">🍼 <strong>2026年夏</strong> リリース予定</div>
+    <div class="logo-mark">
+      <div class="logo-icon">🌱</div>
+      <div class="logo-text">すくすく<span>AI</span></div>
+    </div>
+    <h1>「うちの子、これで大丈夫？」に<br><em>24時間こたえる</em>AI育児パートナー</h1>
+    <p class="hero-sub">
+      お子さまの月齢・体重・食事・睡眠のデータをもとに<br>
+      我が子に合わせたアドバイスをAIが提供します
+    </p>
+    <div class="cta-box">
+      <h3>🎉 事前登録でリリース時にお知らせ</h3>
+      <p>登録は無料です。リリース時に優先的にご招待します。</p>
+      <div class="email-form">
+        <input type="email" id="email-top" placeholder="メールアドレスを入力">
+        <button type="button" onclick="submitEmail('email-top')">登録する</button>
+      </div>
+      <p class="cta-note" id="note-top">※ スパムは送りません。いつでも解除できます。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PAIN POINTS ===== -->
+<section class="pain-section">
+  <div class="container">
+    <h2 class="section-title">こんな悩み、ありませんか？</h2>
+    <p class="section-sub">育児は「正解がわからない」の連続。<br>検索しても矛盾する情報ばかりで、余計に不安になることも。</p>
+    <div class="pain-grid">
+      <div class="pain-card">
+        <span class="pain-emoji">🏥</span>
+        <h4>検診で聞きたいことの半分も聞けない</h4>
+        <p>5〜10分の限られた時間。「標準的な範囲ですね」で終わってしまい、本当に聞きたかったことが聞けない。</p>
+      </div>
+      <div class="pain-card">
+        <span class="pain-emoji">🌙</span>
+        <h4>夜中の不安に相談先がない</h4>
+        <p>「この熱、朝まで待って大丈夫？」「うんちの色がいつもと違う…」深夜の疑問にこたえてくれる場所がない。</p>
+      </div>
+      <div class="pain-card">
+        <span class="pain-emoji">🔍</span>
+        <h4>ネット検索で余計に不安になる</h4>
+        <p>検索結果は矛盾する情報だらけ。「うちの子」に当てはまるのかわからず、不安が増すだけ。</p>
+      </div>
+      <div class="pain-card">
+        <span class="pain-emoji">👶</span>
+        <h4>「一般論」じゃなくて「うちの子」の話が聞きたい</h4>
+        <p>月齢・体重・食事の量・睡眠パターン…。うちの子の状況を踏まえたアドバイスが欲しい。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FEATURES ===== -->
+<section class="features-section">
+  <div class="container">
+    <h2 class="section-title">すくすくAIができること</h2>
+    <p class="section-sub">お子さまの情報を一度登録するだけ。<br>あとはチャットで気軽に相談できます。</p>
+    <div class="feature-list">
+      <div class="feature-item">
+        <div class="feature-icon fi-peach">💬</div>
+        <div>
+          <h4>AI育児チャット <span class="feature-tag tag-free">無料</span></h4>
+          <p>離乳食・睡眠・発達・予防接種…。お子さまのデータを踏まえたパーソナライズ回答を、1日10回まで無料で。</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon fi-sage">👆</div>
+        <div>
+          <h4>ワンタップ質問 <span class="feature-tag tag-free">無料</span></h4>
+          <p>片手で抱っこしながらでも使えます。よくある質問をタップするだけで、キーボードを開かずに相談できます。</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon fi-sky">🔍</div>
+        <div>
+          <h4>チャット履歴・検索 <span class="feature-tag tag-pro">有料</span></h4>
+          <p>過去の相談をいつでも振り返れます。「先月、離乳食について何を聞いたっけ？」もすぐ見つかります。</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon fi-coral">♾️</div>
+        <div>
+          <h4>チャット無制限＋複数のお子さま対応 <span class="feature-tag tag-pro">有料</span></h4>
+          <p>回数を気にせず何度でも相談OK。きょうだいそれぞれのプロフィールを登録して、個別のアドバイスを受けられます。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== STORY ===== -->
+<section class="story-section">
+  <div class="container">
+    <h2 class="section-title">なぜ、このアプリを作るのか</h2>
+    <div class="story-card">
+      <p>息子が生まれて7ヶ月。毎日の育児の中で、何度も「これで合ってるのかな？」と不安になりました。</p>
+      <p>小児科の先生に聞いても、返ってくるのは「標準的な範囲ですね」という一般論。ネットで検索すれば矛盾する情報の山。妻と「結局、うちの子の場合はどうなの？」と顔を見合わせることが何度もありました。</p>
+      <p>だから作ることにしました。うちの子の月齢、体重、食事、睡眠パターンを知った上で、「あなたのお子さんの場合は」とこたえてくれるAIパートナーを。</p>
+      <p>エンジニアとして、そしてパパとして。同じ悩みを持つすべてのパパママに届けたいと思っています。</p>
+      <div class="story-author">
+        <div class="author-avatar">👨‍💻</div>
+        <div>
+          <div class="author-name">開発者</div>
+          <div class="author-desc">Webエンジニア・7ヶ月男の子のパパ</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== BOTTOM CTA ===== -->
+<section class="bottom-cta">
+  <div class="container">
+    <h2>一緒に、育児をもっとラクに。</h2>
+    <p>2026年夏リリース予定。事前登録いただいた方から順にご招待します。</p>
+    <div class="cta-box">
+      <h3>📩 リリース時にお知らせを受け取る</h3>
+      <div class="email-form">
+        <input type="email" id="email-bottom" placeholder="メールアドレスを入力">
+        <button type="button" onclick="submitEmail('email-bottom')">登録する</button>
+      </div>
+      <p class="cta-note" id="note-bottom">※ スパムは送りません。いつでも解除できます。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DISCLAIMER ===== -->
+<div class="disclaimer">
+  ※ すくすくAIは医療サービスではありません。お子さまの体調に不安がある場合は必ず医師にご相談ください。<br>
+  AIによる一般的な育児情報の提供を目的としたサービスです。
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <p>&copy; 2026 すくすくAI — パパエンジニアが作る、我が子を知っているAI育児パートナー</p>
+</footer>
+
+<script>
+// ============================================================
+// Google Form 連携設定
+// 
+// 【手順】
+// 1. Google Formで「メールアドレス」という質問を1つだけ作る
+// 2. フォームの「回答」タブでスプレッドシート連携をONにする
+// 3. フォームのプレビューを開き、URLを確認する
+//    例: https://docs.google.com/forms/d/e/XXXXX/viewform
+// 4. プレビュー画面でF12→要素を検証し、inputのname属性を確認する
+//    例: entry.123456789
+// 5. 下の2行を書き換える
+// ============================================================
+const GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScQVocKshTmyjTd4vvKuociNHfIrw46e5By5hvocIScHZb90w/formResponse';
+const GOOGLE_FORM_ENTRY = 'entry.1950676491';
+
+function submitEmail(inputId) {
+  const input = document.getElementById(inputId);
+  const noteId = inputId === 'email-top' ? 'note-top' : 'note-bottom';
+  const note = document.getElementById(noteId);
+  const email = input.value.trim();
+
+  if (!email || !email.includes('@')) {
+    note.textContent = '⚠ メールアドレスを正しく入力してください';
+    note.style.color = '#D4705A';
+    return;
+  }
+
+  // Google Form にバックグラウンド送信
+  const formData = new FormData();
+  formData.append(GOOGLE_FORM_ENTRY, email);
+
+  fetch(GOOGLE_FORM_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    body: formData
+  }).then(() => {
+    input.value = '';
+    input.disabled = true;
+    input.placeholder = '登録済み';
+    note.textContent = '🎉 ありがとうございます！リリース時にお知らせします';
+    note.style.color = '#8DAF7C';
+    input.parentElement.querySelector('button').disabled = true;
+    input.parentElement.querySelector('button').textContent = '✓ 完了';
+    input.parentElement.querySelector('button').style.opacity = '0.6';
+  }).catch(() => {
+    note.textContent = '🎉 ありがとうございます！リリース時にお知らせします';
+    note.style.color = '#8DAF7C';
+    input.value = '';
+  });
+}
+</script>
+
+</body>
+</html>
